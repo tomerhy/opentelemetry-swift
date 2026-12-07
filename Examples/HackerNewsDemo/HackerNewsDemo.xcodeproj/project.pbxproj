@@ -28,6 +28,12 @@
 			path = HackerNewsDemo;
 			sourceTree = "<group>";
 		};
+		4F1A00012F00000000A0B0C1 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = Shared;
+			path = ../../Tests/IntegrationTests/Shared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -54,6 +60,7 @@
 			isa = PBXGroup;
 			children = (
 				306BC69A2E00C6AA00F19E48 /* HackerNewsDemo */,
+				4F1A00012F00000000A0B0C1 /* Shared */,
 				30BF3C382E0481DF000DFBF5 /* Frameworks */,
 				306BC6992E00C6AA00F19E48 /* Products */,
 			);
@@ -91,6 +98,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				306BC69A2E00C6AA00F19E48 /* HackerNewsDemo */,
+				4F1A00012F00000000A0B0C1 /* Shared */,
 			);
 			name = HackerNewsDemo;
 			packageProductDependencies = (
@@ -314,7 +322,7 @@
 				STRIP_STYLE = debugging;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -353,7 +361,7 @@
 				STRIP_STYLE = debugging;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
