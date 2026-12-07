@@ -144,7 +144,7 @@ enum IntegrationTestScenario {
 
   // Outside integration test mode, and in the launches that go through the Hacker News screens.
   static var showsHackerNews: Bool {
-    !isEnabled || launch == .hnBrowse
+    !isEnabled || launch == .hnBrowse || launch == .gestures
   }
 
   // Telemetry skips installing MincoreLaunchInstrumentation, and the scenario installs it after the
@@ -243,6 +243,8 @@ enum IntegrationTestScenario {
       runScripted(HangAndPressureScenario.run)
     case .backgroundFlush:
       runBackgroundFlush()
+    case .gestures:
+      completeInBackground()
     case .collectorDown:
       DispatchQueue.global().async {
         runCollectorDown(tracer: tracer)
@@ -420,19 +422,26 @@ enum IntegrationTestScenario {
   }
 
   // Logs once the app is active, then waits for the runner to move it to the background, where it
-  // logs once more and flushes inside a background task. The launch runs once, so the observers stay.
+  // logs once more and flushes. The launch runs once, so the observer stays.
   private static func runBackgroundFlush() {
-    let center = NotificationCenter.default
-    center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+    NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
       for _ in 0 ..< foregroundLogCount {
         scenarioLogger().logRecordBuilder().setBody(.string(foregroundLogBody)).emit()
       }
       signalReady(tracer: scenarioTracer(), activations: 0)
     }
-    center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
+    completeInBackground {
+      scenarioLogger().logRecordBuilder().setBody(.string(backgroundLogBody)).emit()
+    }
+  }
+
+  // Once the app is in the background, runs `beforeFlush`, flushes and completes inside a
+  // background task, as apps flush before they may be suspended.
+  private static func completeInBackground(beforeFlush: @escaping @Sendable () -> Void = {}) {
+    NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
       MainActor.assumeIsolated {
         let task = UIApplication.shared.beginBackgroundTask(expirationHandler: nil)
-        scenarioLogger().logRecordBuilder().setBody(.string(backgroundLogBody)).emit()
+        beforeFlush()
         Telemetry.flush()
         complete(tracer: scenarioTracer())
         UIApplication.shared.endBackgroundTask(task)
@@ -525,7 +534,7 @@ enum ScreenNavigationScenario {
   static let swiftUIStep = Notification.Name("HackerNewsDemo.ScreenNavigationStep")
 
   @MainActor
-  static func run(completion: @escaping () -> Void) {
+  static func run(completion: @escaping @MainActor () -> Void) {
     guard let root = UIApplication.shared.connectedScenes
       .compactMap({ ($0 as? UIWindowScene)?.keyWindow?.rootViewController }).first else {
       completion()
@@ -540,7 +549,7 @@ enum ScreenNavigationScenario {
       .path([.detail]), .path([.author]), .path([.author, .detail]), .path([.login]),
       .sheet(true), .sheet(false),
     ]
-    let steps: [() -> Void] = [
+    let steps: [@MainActor () -> Void] = [
       // UIKit, presented over the SwiftUI Settings tab.
       { root.present(flow, animated: false) },
       { flow.pushViewController(NavProbeDetailViewController(), animated: false) },
@@ -565,7 +574,8 @@ enum ScreenNavigationScenario {
   /// thread that stalls past the interval delays the steps after it instead of running two in
   /// one update. A step's navigation runs in the update after it, and a stall there would make
   /// the next step overdue, so the interval starts on the main queue's next turn.
-  private static func run(_ steps: ArraySlice<() -> Void>, after delay: TimeInterval, completion: @escaping () -> Void) {
+  @MainActor
+  private static func run(_ steps: ArraySlice<@MainActor () -> Void>, after delay: TimeInterval, completion: @escaping @MainActor () -> Void) {
     DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
       guard let step = steps.first else {
         completion()

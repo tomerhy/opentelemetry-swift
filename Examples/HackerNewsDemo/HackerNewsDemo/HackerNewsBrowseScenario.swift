@@ -65,6 +65,7 @@ enum HackerNewsBrowseScenario {
     let article = try await topViewController(ArticleViewController.self, in: navigation)
     try await waitUntil("the article to load") { !article.webView.isLoading && article.webView.estimatedProgress == 1 }
     navigation.popViewController(animated: false)
+    try await appeared(comments)
 
     // Its author, as when tapping the name in the story header.
     navigation.pushViewController(UserViewController(username: comments.story.by), animated: false)
@@ -119,6 +120,20 @@ enum HackerNewsBrowseScenario {
     table.scrollToRow(at: first, at: .top, animated: false)
     table.layoutIfNeeded()
     return try unwrap(table.cellForRow(at: first) as? StoryHeaderCell, "the story header")
+  }
+
+  // Waits until `viewController` is on screen again, as it is for a person before their next tap.
+  // UIKit shows it in a later update than the call that revealed it.
+  private static func appeared(_ viewController: UIViewController) async throws {
+    try await waitUntil("\(type(of: viewController)) to appear") { viewController.viewIfLoaded?.window != nil }
+    await nextMainTurn()
+    await nextMainTurn()
+  }
+
+  private static func nextMainTurn() async {
+    await withCheckedContinuation { continuation in
+      DispatchQueue.main.async { continuation.resume() }
+    }
   }
 
   private static func tableView(in viewController: UIViewController) throws -> UITableView {

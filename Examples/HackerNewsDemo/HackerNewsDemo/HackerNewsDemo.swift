@@ -665,7 +665,7 @@ class CommentsViewController: UIViewController {
     segmentedControl.addTarget(self, action: #selector(sortTypeChanged), for: .valueChanged)
     navigationItem.rightBarButtonItems = [
       UIBarButtonItem(customView: segmentedControl),
-      UIBarButtonItem(image: UIImage(systemName: "info.circle"), style: .plain, target: self, action: #selector(showInfo)),
+      infoButton,
     ]
 
     let carousel = StoryCarouselViewController(story: story)
@@ -692,6 +692,12 @@ class CommentsViewController: UIViewController {
       tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
     ])
   }
+
+  private lazy var infoButton: UIBarButtonItem = {
+    let button = UIBarButtonItem(image: UIImage(systemName: "info.circle"), style: .plain, target: self, action: #selector(showInfo))
+    button.accessibilityIdentifier = UITestIdentifier.storyInfoButton
+    return button
+  }()
 
   /// Presents the story's details in a SwiftUI sheet.
   @objc func showInfo() {

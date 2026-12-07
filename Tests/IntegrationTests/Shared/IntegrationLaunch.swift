@@ -61,4 +61,8 @@ public enum IntegrationLaunch: String, CaseIterable, Sendable {
   case collectorDown = "collector-down"
   // A sheet that blocks the main thread, then CPU and memory load.
   case hangAndPressure = "hang-and-pressure"
+  // Started by the HackerNewsDemoUITests target, which drives the gestures code can't: an
+  // interactive pop, one cancelled halfway, and a sheet swiped down. It completes once the test
+  // sends the app to the background.
+  case gestures
 }
