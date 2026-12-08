@@ -7,14 +7,18 @@ import XCTest
 
 // Drives the `gestures` launch, which Scripts/run-integration-tests.sh runs through this test
 // because code can't make these gestures: an interactive pop, one cancelled halfway, and a sheet
-// swiped down. The app flushes and completes once the test sends it to the background, and the
-// integration assertions check the navigation it reported.
+// swiped down. The app flushes and completes once the test sends it to the background, the runner
+// ends it once its completion marker arrives, and the integration assertions check the navigation
+// it reported.
 final class GestureTests: XCTestCase {
   // The runner passes these as TEST_RUNNER_<name>, and xcodebuild hands them to this test without
   // the prefix. The app needs them to reach the collector and the status server.
   private static let forwardedEnvironment = ["OTEL_EXPORTER_OTLP_ENDPOINT", "INTEGRATION_STATUS_BASE_URL"]
   private static let firstStory = "Fixture story 1"
   private static let timeout: TimeInterval = 30
+  // Longer than the runner's wait for the completion marker, so the runner times out first and
+  // says which marker is missing.
+  private static let completionTimeout: TimeInterval = 150
 
   @MainActor
   func testGestures() {
@@ -52,9 +56,10 @@ final class GestureTests: XCTestCase {
       .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
     XCTAssertTrue(app.buttons["Done"].waitForNonExistence(timeout: Self.timeout), "the sheet closed")
 
-    // In the background the app flushes and completes, then is suspended.
+    // In the background the app flushes and completes. Ending the test would end the app, so this
+    // waits for the runner to end it once the completion marker reached the collector.
     XCUIDevice.shared.press(.home)
-    XCTAssertTrue(app.wait(for: .runningBackgroundSuspended, timeout: Self.timeout), "the app flushed and was suspended")
+    XCTAssertTrue(app.wait(for: .notRunning, timeout: Self.completionTimeout), "the runner ended the app")
   }
 
   @MainActor

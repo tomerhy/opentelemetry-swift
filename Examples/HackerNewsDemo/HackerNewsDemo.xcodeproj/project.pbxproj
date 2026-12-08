@@ -18,8 +18,19 @@
 		DB286F542EC3007300F39808 /* MincoreLaunchInstrumentation in Frameworks */ = {isa = PBXBuildFile; productRef = DB286F532EC3007300F39808 /* MincoreLaunchInstrumentation */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		4F1A00042F00000000A0B0C1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 306BC6902E00C6AA00F19E48 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 306BC6972E00C6AA00F19E48;
+			remoteInfo = HackerNewsDemo;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		306BC6982E00C6AA00F19E48 /* HackerNewsDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HackerNewsDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4F1A00022F00000000A0B0C1 /* HackerNewsDemoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HackerNewsDemoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -32,6 +43,11 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			name = Shared;
 			path = ../../Tests/IntegrationTests/Shared;
+			sourceTree = "<group>";
+		};
+		4F1A00032F00000000A0B0C1 /* HackerNewsDemoUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = HackerNewsDemoUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -53,6 +69,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4F1A00082F00000000A0B0C1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -61,6 +84,7 @@
 			children = (
 				306BC69A2E00C6AA00F19E48 /* HackerNewsDemo */,
 				4F1A00012F00000000A0B0C1 /* Shared */,
+				4F1A00032F00000000A0B0C1 /* HackerNewsDemoUITests */,
 				30BF3C382E0481DF000DFBF5 /* Frameworks */,
 				306BC6992E00C6AA00F19E48 /* Products */,
 			);
@@ -70,6 +94,7 @@
 			isa = PBXGroup;
 			children = (
 				306BC6982E00C6AA00F19E48 /* HackerNewsDemo.app */,
+				4F1A00022F00000000A0B0C1 /* HackerNewsDemoUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -116,6 +141,27 @@
 			productReference = 306BC6982E00C6AA00F19E48 /* HackerNewsDemo.app */;
 			productType = "com.apple.product-type.application";
 		};
+		4F1A00062F00000000A0B0C1 /* HackerNewsDemoUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4F1A00092F00000000A0B0C1 /* Build configuration list for PBXNativeTarget "HackerNewsDemoUITests" */;
+			buildPhases = (
+				4F1A00072F00000000A0B0C1 /* Sources */,
+				4F1A00082F00000000A0B0C1 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4F1A00052F00000000A0B0C1 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4F1A00032F00000000A0B0C1 /* HackerNewsDemoUITests */,
+				4F1A00012F00000000A0B0C1 /* Shared */,
+			);
+			name = HackerNewsDemoUITests;
+			productName = HackerNewsDemoUITests;
+			productReference = 4F1A00022F00000000A0B0C1 /* HackerNewsDemoUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -128,6 +174,10 @@
 				TargetAttributes = {
 					306BC6972E00C6AA00F19E48 = {
 						CreatedOnToolsVersion = 16.3;
+					};
+					4F1A00062F00000000A0B0C1 = {
+						CreatedOnToolsVersion = 16.3;
+						TestTargetID = 306BC6972E00C6AA00F19E48;
 					};
 				};
 			};
@@ -149,6 +199,7 @@
 			projectRoot = "";
 			targets = (
 				306BC6972E00C6AA00F19E48 /* HackerNewsDemo */,
+				4F1A00062F00000000A0B0C1 /* HackerNewsDemoUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -171,7 +222,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4F1A00072F00000000A0B0C1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4F1A00052F00000000A0B0C1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 306BC6972E00C6AA00F19E48 /* HackerNewsDemo */;
+			targetProxy = 4F1A00042F00000000A0B0C1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		306BC6A22E00C6AC00F19E48 /* Debug */ = {
@@ -366,6 +432,44 @@
 			};
 			name = Release;
 		};
+		4F1A000A2F00000000A0B0C1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.opentelemetry.HackerNewsDemoUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = HackerNewsDemo;
+			};
+			name = Debug;
+		};
+		4F1A000B2F00000000A0B0C1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.opentelemetry.HackerNewsDemoUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = HackerNewsDemo;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -383,6 +487,15 @@
 			buildConfigurations = (
 				306BC6A52E00C6AC00F19E48 /* Debug */,
 				306BC6A62E00C6AC00F19E48 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4F1A00092F00000000A0B0C1 /* Build configuration list for PBXNativeTarget "HackerNewsDemoUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4F1A000A2F00000000A0B0C1 /* Debug */,
+				4F1A000B2F00000000A0B0C1 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -35,6 +35,8 @@ OUTPUT_DIR="$INTEGRATION_DIR/out"
 DERIVED_DATA="${DERIVED_DATA:-$INTEGRATION_DIR/.derivedData}"
 APP_PROJECT="$PROJECT_ROOT/Examples/HackerNewsDemo/HackerNewsDemo.xcodeproj"
 APP_SCHEME="HackerNewsDemo"
+# Drives the gestures launch; see Examples/HackerNewsDemo/HackerNewsDemoUITests.
+UI_TEST_TARGET="HackerNewsDemoUITests"
 APP_BUNDLE_ID="io.opentelemetry.HackerNewsDemo"
 COMPLETION_MARKER="integration.test.complete"
 # Where the status server logs the requests it receives. Moved into each
@@ -101,11 +103,12 @@ clear_background_launch_environment() {
 
 COLLECTOR_PID=""
 STATUS_PID=""
+UI_TEST_PID=""
 cleanup() {
   log "Cleaning up"
   xcrun simctl terminate "$SIMULATOR_UDID" "$APP_BUNDLE_ID" >/dev/null 2>&1 || true
   clear_background_launch_environment
-  for pid in "$COLLECTOR_PID" "$STATUS_PID"; do
+  for pid in "$COLLECTOR_PID" "$STATUS_PID" "$UI_TEST_PID"; do
     if [[ -n "$pid" ]]; then
       kill "$pid" >/dev/null 2>&1 || true
     fi
@@ -128,7 +131,7 @@ if [[ "$SKIP_BUILD" == false ]]; then
     -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
     -derivedDataPath "$DERIVED_DATA" \
     CODE_SIGNING_ALLOWED=NO \
-    build | pipe_output
+    build-for-testing | pipe_output
 fi
 APP_PATH="$DERIVED_DATA/Build/Products/Debug-iphonesimulator/$APP_SCHEME.app"
 [[ -d "$APP_PATH" ]] || { echo "App not found at $APP_PATH" >&2; exit 1; }
@@ -269,6 +272,18 @@ run_launch_into() {
       # Killed as soon as it completes, so only what it flushed reaches the collector.
       settle=0
       ;;
+    gestures)
+      # Code can't make these gestures, so a UI test drives the app, then sends it to the
+      # background, where it flushes and completes. The test waits until the app is ended here,
+      # since ending the test would end the app before its flush.
+      run_ui_test GestureTests &
+      UI_TEST_PID=$!
+      wait_for_marker "$dir" "$COMPLETION_MARKER"
+      xcrun simctl terminate "$SIMULATOR_UDID" "$APP_BUNDLE_ID" >/dev/null 2>&1 || true
+      wait "$UI_TEST_PID"
+      UI_TEST_PID=""
+      settle=0
+      ;;
     collector-down)
       stop_collector
       launch_app "$tag" "$@"
@@ -305,6 +320,21 @@ launch_app() {
   SIMCTL_CHILD_OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:$PORT" \
   SIMCTL_CHILD_INTEGRATION_STATUS_BASE_URL="http://localhost:$STATUS_PORT" \
     xcrun simctl launch "$SIMULATOR_UDID" "$APP_BUNDLE_ID" --integrationTestMode --integrationLaunch "$tag" "$@"
+}
+
+# run_ui_test <test class>
+# Runs one test class of $UI_TEST_TARGET, which launches the app itself. xcodebuild
+# passes each TEST_RUNNER_<name> variable to the test as <name>.
+run_ui_test() {
+  TEST_RUNNER_OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:$PORT" \
+  TEST_RUNNER_INTEGRATION_STATUS_BASE_URL="http://localhost:$STATUS_PORT" \
+    xcodebuild test-without-building \
+      -project "$APP_PROJECT" \
+      -scheme "$APP_SCHEME" \
+      -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+      -derivedDataPath "$DERIVED_DATA" \
+      -only-testing:"$UI_TEST_TARGET/$1" \
+      CODE_SIGNING_ALLOWED=NO | pipe_output
 }
 
 # launch_app_in_background <tag>
@@ -446,6 +476,8 @@ else
   # Copies the same original build, so this reinstalls the build just launched.
   install_new_build
   run_launch app-start-reinstall
+  # Last, because the UI test installs the app again.
+  run_launch gestures
 fi
 
 log "Collected files"
